@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="nature" data-mode="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundation Bible Chat</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="mobile-topbar">
+  <div class="brand"><div class="brand-mark" role="button" tabindex="0" aria-label="Settings" title="Settings" onclick="goToScreen('settings')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToScreen('settings');}">✝</div><span class="brand-name">Foundation</span></div>
+  <button class="btn btn-ghost btn-sm" onclick="document.getElementById('mobile-nav').classList.toggle('force-show')">☰</button>
+</div>
+<nav class="mobile-nav" id="mobile-nav-list"></nav>
+<div class="fave-verse fave-verse-mobile">Joshua 1:9</div>
+
+<div class="app-shell">
+  <aside class="sidenav" id="sidenav">
+    <div class="brand"><div class="brand-mark" role="button" tabindex="0" aria-label="Settings" title="Settings" onclick="goToScreen('settings')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToScreen('settings');}">✝</div><span class="brand-name">Foundation Bible Chat</span></div>
+    <div id="nav-list"></div>
+    <div class="sidenav-footer">
+      Free forever · No ads<br>
+      Private by design — your walk, your data
+    </div>
+    <div class="fave-verse">Joshua 1:9</div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ============ HOME ============ -->
+    <section class="screen" id="screen-home">
+      <h1 class="page-title" id="home-quote-text">Peace be with you.</h1>
+      <p class="home-quote-ref" id="home-quote-ref"></p>
+      <p class="page-sub" id="home-date"></p>
+
+      <div class="card verse-hero">
+        <svg class="verse-hero-bg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="verseHeroSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--bg-sunken)"/>
+              <stop offset="100%" stop-color="var(--bg-elevated)"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="220" fill="url(#verseHeroSky)"/>
+          <circle cx="325" cy="55" r="30" fill="var(--accent)" opacity="0.22"/>
+          <path d="M0,150 Q60,120 120,145 T240,138 T400,150 V220 H0 Z" fill="var(--accent)" opacity="0.12"/>
+          <path d="M0,172 Q80,142 160,166 T320,160 T400,175 V220 H0 Z" fill="var(--accent)" opacity="0.18"/>
+          <path d="M0,195 Q100,175 200,192 T400,193 V220 H0 Z" fill="var(--accent)" opacity="0.28"/>
+        </svg>
+        <div class="verse-hero-scrim"></div>
+        <div class="verse-hero-content">
+          <div class="badge">Today's Verse</div>
+          <p class="verse-block" id="home-verse-text" style="margin:10px 0"></p>
+          <div class="verse-ref" id="home-verse-ref"></div>
+          <div class="pill-row" style="margin-top:16px">
+            <button class="btn btn-primary btn-sm" onclick="readTodaysVerseInContext()">Read in context</button>
+            <button class="btn btn-sm" onclick="sheetShareHomeVerse()">Share</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Today's Devotional</div>
+        <h3 id="home-devo-title" style="margin:10px 0 4px;font-family:var(--font-serif)"></h3>
+        <p id="home-devo-body" style="color:var(--text-muted)"></p>
+      </div>
+    </section>
+
+    <!-- ============ AI CHAT ============ -->
+    <section class="screen" id="screen-chat">
+      <h1 class="page-title">Ask Foundation AI</h1>
+      <p class="page-sub">Every answer is grounded in scripture, with verses you can tap. Choose a voice — the facts never change, only the framing.</p>
+      <p class="chat-top-disclaimer">This AI should never replace talking to God — use it as a tool to deepen your understanding of his word, not a substitute for prayer.</p>
+
+      <div class="pill-row" id="voice-selector" style="margin-bottom:16px"></div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="chat-window" style="padding:20px">
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Ask about faith, a verse, or what's on your mind..." onkeydown="if(event.key==='Enter')sendChatMessage()">
+            <button class="btn btn-primary" onclick="sendChatMessage()">Send</button>
+          </div>
+        </div>
+      </div>
+      <p class="chat-hint">Tip: ask me to build you a short scripture journey for how you're feeling — e.g. "make me a journey for feeling anxious."</p>
+      <div class="pill-row" style="margin-top:12px">
+        <button class="pill" onclick="askQuickPrompt('I feel anxious about the future')">I feel anxious</button>
+        <button class="pill" onclick="askQuickPrompt('Make me a journey for feeling grateful')">Create a journey</button>
+        <button class="pill" onclick="askQuickPrompt('I am doubting my faith lately')">Doubting my faith</button>
+        <button class="pill" onclick="askQuickPrompt('Explain John 3:16')">Explain John 3:16</button>
+      </div>
+      <p class="chat-footer-disclaimer">This is a Bible study tool, not a pastor — it only explains and cites scripture. For anything serious, please also talk to your pastor, counselor, or church community.</p>
+    </section>
+
+    <!-- ============ BIBLE READER ============ -->
+    <section class="screen" id="screen-reader">
+      <h1 class="page-title">Bible</h1>
+      <p class="page-sub">Full King James Version — <span class="badge">available offline</span></p>
+      <div class="reader-toolbar">
+        <div class="pill-row" style="align-items:center">
+          <select id="book-select" class="pill" style="cursor:pointer;max-width:180px" onchange="onBookChange(this.value)"></select>
+          <select id="chapter-select" class="pill" style="cursor:pointer" onchange="onChapterChange(this.value)"></select>
+          <button class="btn btn-sm btn-ghost" onclick="prevChapter()" title="Previous chapter">←</button>
+          <button class="btn btn-sm btn-ghost" onclick="nextChapter()" title="Next chapter">→</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="page-title" id="reader-chapter-title" style="font-size:1.4rem;margin-bottom:16px"></h2>
+        <div id="reader-content"></div>
+        <div class="pill-row" style="margin-top:16px">
+          <button class="btn btn-sm" onclick="prevChapter()">← Previous Chapter</button>
+          <button class="btn btn-sm" onclick="nextChapter()">Next Chapter →</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="badge">Search the Bible</div>
+        <p style="color:var(--text-muted);margin:8px 0 0;font-size:0.85rem">Searches the full offline KJV text — all 66 books.</p>
+        <div class="chat-input-row" style="border:none;padding-top:12px">
+          <input type="text" id="search-input" placeholder="Search verses, topics, or references..." onkeydown="if(event.key==='Enter')searchBible()">
+          <button class="btn btn-primary" onclick="searchBible()">Search</button>
+        </div>
+        <div id="search-results" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+      <div class="card">
+        <div class="badge">Your Highlights & Bookmarks</div>
+        <div id="highlights-list" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- ============ PRAYER ============ -->
+    <section class="screen" id="screen-prayer">
+      <h1 class="page-title">Prayer</h1>
+      <p class="page-sub">Completely private. Only you can see anything here — no public feed, no other users.</p>
+
+      <div class="card">
+        <div class="badge">Personalized Verse Generator</div>
+        <select id="prayer-mood-select" class="pill" style="cursor:pointer;margin-top:12px">
+          <option value="anxious">Anxious</option>
+          <option value="grieving">Grieving</option>
+          <option value="doubting">Doubting</option>
+          <option value="grateful">Grateful</option>
+          <option value="purpose">Searching for purpose</option>
+        </select>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="generateVerse()">📖 Generate Verse</button>
+        <div id="prayer-output" style="margin-top:16px"></div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Write Your Own Prayer</div>
+        <div class="chat-input-row" style="border:none;padding-top:12px;align-items:flex-start">
+          <textarea class="journal-input" id="own-prayer-input" placeholder="Write a prayer in your own words — visible only to you..." style="min-height:60px"></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px">
+          <button class="btn btn-primary btn-sm" onclick="submitOwnPrayer()">Save Prayer</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">My Prayers — private</div>
+        <p style="color:var(--text-muted);margin:8px 0 0;font-size:0.85rem">Stored only on this device. Never shared, never public.</p>
+        <div id="my-prayers-list" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- ============ JOURNAL ============ -->
+    <section class="screen" id="screen-journal">
+      <h1 class="page-title">Journal</h1>
+      <p class="page-sub">Private reflections, saved verses, and prayers — stored only on this device.</p>
+      <div class="card">
+        <textarea class="journal-input" id="journal-input" placeholder="What's on your heart today?"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input type="text" id="journal-ref-input" placeholder="Link a verse (optional), e.g. Psalm 23:1" style="flex:1;padding:10px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg-elevated)">
+          <button class="btn btn-primary" onclick="submitJournalEntry()">Save Entry</button>
+        </div>
+      </div>
+      <div id="journal-list"></div>
+    </section>
+
+    <!-- ============ PLANS & JOURNEYS ============ -->
+    <section class="screen" id="screen-plans">
+      <h1 class="page-title">Plans & Journeys</h1>
+      <p class="page-sub">Build a daily habit, or walk a guided path through a season you're in.</p>
+
+      <div id="plans-list-view">
+        <h3 style="font-family:var(--font-serif)">Reading Plans</h3>
+        <div class="card-row" id="plans-list"></div>
+      </div>
+
+      <div id="plan-detail-view" class="hidden-view">
+        <button class="btn btn-ghost btn-sm" onclick="backToPlansList()">← Back to plans</button>
+        <h2 class="page-title" id="plan-detail-title" style="margin-top:12px"></h2>
+        <div id="plan-detail"></div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="screen" id="screen-settings">
+      <h1 class="page-title">Settings</h1>
+
+      <div class="card">
+        <div class="badge">Theme Pack</div>
+        <div class="theme-swatch-row" style="margin-top:12px" id="theme-swatch-row"></div>
+        <div class="settings-row">
+          <span>Dark mode</span>
+          <label class="switch"><input type="checkbox" id="dark-mode-toggle" onchange="setMode(this.checked?'dark':'light')"><span class="slider-track"></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Faith Tradition / Lens</div>
+        <p style="color:var(--text-muted);margin:8px 0">Adjusts commentary framing only — scripture text is never altered.</p>
+        <select id="denomination-select" class="pill" style="cursor:pointer">
+          <option>No preference / Mere Christianity</option>
+          <option>Catholic</option>
+          <option>Orthodox</option>
+          <option>Reformed / Presbyterian</option>
+          <option>Baptist</option>
+          <option>Pentecostal / Charismatic</option>
+          <option>Methodist / Wesleyan</option>
+          <option>Non-denominational</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="badge">Accessibility</div>
+        <div class="settings-row">
+          <span>Text size</span>
+          <input type="range" min="0.85" max="1.6" step="0.05" id="text-size-slider" oninput="setTextScale(this.value)">
+        </div>
+        <div class="settings-row">
+          <span>High contrast</span>
+          <label class="switch"><input type="checkbox" id="contrast-toggle" onchange="setContrast(this.checked)"><span class="slider-track"></span></label>
+        </div>
+        <div class="settings-row">
+          <span>Reduce motion</span>
+          <label class="switch"><input type="checkbox" id="motion-toggle" onchange="setReducedMotion(this.checked)"><span class="slider-track"></span></label>
+        </div>
+        <div class="settings-row">
+          <span>Low-bandwidth mode (defer non-essential loading)</span>
+          <label class="switch"><input type="checkbox" id="lowbw-toggle" onchange="setLowBandwidth(this.checked)"><span class="slider-track"></span></label>
+        </div>
+        <div class="settings-row">
+          <span>Language / RTL preview</span>
+          <select id="lang-select" class="pill" style="cursor:pointer" onchange="setLanguageDir(this.value)">
+            <option value="ltr">English (LTR)</option>
+            <option value="rtl">Preview RTL layout (Arabic/Hebrew-style)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Home / Lock Screen Widget Preview</div>
+        <div class="widget-preview" style="margin-top:12px">
+          <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em">Verse of the Day</div>
+          <div class="verse-block" style="font-size:0.95rem;margin:8px 0" id="widget-preview-text"></div>
+          <div class="verse-ref" id="widget-preview-ref"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="badge">Privacy</div>
+        <p style="color:var(--text-muted)">All journal entries, highlights, and prayer requests in this prototype are stored only in your browser's local storage — nothing is sent to a server. Foundation Bible Chat is free forever, with no ads and no data resale.</p>
+        <button class="btn btn-sm" onclick="clearAllLocalData()">Clear all local data</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Verse detail bottom sheet -->
+<div class="sheet-overlay" id="sheet-overlay" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div class="verse-ref" id="sheet-ref" style="font-size:1rem"></div>
+      <button class="btn btn-ghost btn-sm" onclick="closeSheet()">✕</button>
+    </div>
+    <p class="verse-block" id="sheet-text"></p>
+    <div class="pill-row" style="margin:12px 0">
+      <button class="pill" onclick="sheetHighlight()">Highlight</button>
+      <button class="pill" onclick="sheetBookmark()">Bookmark</button>
+      <button class="pill" onclick="sheetShare()">↗ Share</button>
+    </div>
+    <div class="sheet-tabs">
+      <div class="sheet-tab active" data-tab="crossrefs" onclick="switchSheetTab('crossrefs')">Cross-References</div>
+      <div class="sheet-tab" data-tab="commentary" onclick="switchSheetTab('commentary')">Commentary</div>
+      <div class="sheet-tab" data-tab="ai" onclick="switchSheetTab('ai')">AI Insight</div>
+    </div>
+    <div class="sheet-panel active" id="sheet-panel-crossrefs"><div id="sheet-crossrefs"></div></div>
+    <div class="sheet-panel" id="sheet-panel-commentary"><div id="sheet-commentary"></div></div>
+    <div class="sheet-panel" id="sheet-panel-ai"><div id="sheet-ai"></div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Data -->
+<script src="js/data/kjv-full.js"></script>
+<script src="js/data/bible-data.js"></script>
+<script src="js/data/devotionals.js"></script>
+<!-- Features -->
+<script src="js/features/chat.js"></script>
+<script src="js/features/reader.js"></script>
+<script src="js/features/prayer.js"></script>
+<script src="js/features/journal.js"></script>
+<script src="js/features/plans.js"></script>
+<!-- App controller (must load last: wires everything up) -->
+<script src="js/app.js"></script>
+</body>
+</html>
